@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Tooling caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Datasets and experiment outputs are generated, never committed.
+# Each folder keeps a README explaining how to regenerate its contents.
+data/*
+!data/README.md
+experiments/*
+!experiments/README.md
+
+# Model weights
+*.pt
+*.pth
+*.safetensors
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+.env
