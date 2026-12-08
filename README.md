@@ -73,7 +73,7 @@ These keep the project finishable and free of technical debt:
 
 - [Project specification](docs/SPEC.md): question, hypothesis, data, metrics, definition of done
 - [Roadmap](docs/ROADMAP.md): milestones and tasks
-- [Learning notes](docs/LEARNING.md): the concepts behind the project, in plain terms
+- [Background concepts](docs/LEARNING.md): MinHash, LSH, perplexity and experiment design, in plain terms
 - [Design decisions](docs/decisions/): why each tool and approach was chosen
 
 ## License
