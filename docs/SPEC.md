@@ -1,7 +1,6 @@
 # DedupBench specification (v0.1, draft)
 
 This is the contract for the first release. If something is not in here, it is not in v0.1.
-Items marked **[decide]** are settled in the first working session, before any pipeline code.
 
 ## 1. Research question
 
@@ -27,15 +26,18 @@ trained on a fixed compute budget?
 Everything else is held constant: model architecture, tokenizer, number of training tokens,
 optimiser settings, seeds, and the validation set.
 
-## 4. Data **[decide]**
+## 4. Data
 
-Criteria: public, small enough to process on a laptop (≤ ~1 GB), contains real duplication.
+**FineWeb `sample-10BT`** ([HuggingFaceFW/fineweb](https://huggingface.co/datasets/HuggingFaceFW/fineweb)),
+streamed and shuffled with a fixed seed so every sample spans many Common Crawl dumps.
 
-| Candidate | Why | Concern |
-|---|---|---|
-| TinyStories | Designed for tiny LMs; synthetic, so likely many near-duplicates | Duplication may be unrealistically high |
-| WikiText-103 | Standard LM benchmark, well understood | Already fairly clean; effect may be small |
-| A slice of C4 / FineWeb | Real web text, realistic duplication | Needs care to keep size small |
+Why FineWeb: it is real web pre-training data. FineWeb deduplicated *within* each crawl dump
+but not *across* dumps, so realistic cross-dump and near-duplicates remain. Smaller, cleaner
+alternatives (TinyStories, WikiText-103) were considered and rejected as less representative.
+
+**Milestone 1 finding:** exact dedup finds almost nothing: 0 duplicates in the first 10k
+unshuffled documents (a single dump) and 2 in 100k shuffled documents (0.002%). Any effect of
+deduplication on this data must therefore come from near-duplicates, which is what MinHash tests.
 
 **Leakage rule:** the validation and test sets are split off *first* and deduplicated *against*
 the training set, so no validation document (or near-copy of one) appears in training.
