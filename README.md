@@ -26,12 +26,12 @@ Negative results are results. If MinHash does not beat exact dedup here, the rep
 
 ## Status
 
-🚧 **Milestone 0: project setup** is done. See the [roadmap](docs/ROADMAP.md) for what comes next.
+🚧 **Milestone 1: data pipeline + exact dedup** is in progress.
 
 | Milestone | Scope | Status |
 |---|---|---|
 | 0. Setup | Repo, tooling, CI, spec | ✅ |
-| 1. Data pipeline + exact dedup | Baseline | ⏳ |
+| 1. Data pipeline + exact dedup | Baseline | 🔄 |
 | 2. MinHash / LSH | Near-duplicate detection | ⏳ |
 | 3. Model training | Small Transformer, 3 data variants | ⏳ |
 | 4. Report | Results, limitations, reproduction | ⏳ |
@@ -56,7 +56,7 @@ tests/              pytest suite, mirrors src/
 configs/            experiment configs (one file per run, committed)
 data/               downloaded + processed datasets (git-ignored, regenerable)
 experiments/        run records and metrics (git-ignored, regenerable)
-docs/               spec, roadmap, learning notes, design decisions
+docs/               spec, future work, design decisions
 ```
 
 ## Engineering principles
@@ -72,8 +72,6 @@ These keep the project finishable and free of technical debt:
 ## Documentation
 
 - [Project specification](docs/SPEC.md): question, hypothesis, data, metrics, definition of done
-- [Roadmap](docs/ROADMAP.md): milestones and tasks
-- [Background concepts](docs/LEARNING.md): MinHash, LSH, perplexity and experiment design, in plain terms
 - [Design decisions](docs/decisions/): why each tool and approach was chosen
 
 ## License
