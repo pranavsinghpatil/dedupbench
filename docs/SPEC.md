@@ -39,6 +39,12 @@ alternatives (TinyStories, WikiText-103) were considered and rejected as less re
 unshuffled documents (a single dump) and 2 in 100k shuffled documents (0.002%). Any effect of
 deduplication on this data must therefore come from near-duplicates, which is what MinHash tests.
 
+**Milestone 2 finding:** MinHash + LSH (3-word shingles, 128 permutations, 32 bands) on 50,000 shuffled pages
+found 71 pairs with Jaccard ≥ 0.5, 8 ≥ 0.6, none ≥ 0.7. Manual inspection shows they are distinct
+pages sharing website templates (paywall stubs, review pop-ups, product boilerplate), not copied
+articles. Whole-document dedup at a typical 0.8 threshold therefore removes nothing here, which
+motivates span-level (template-aware) deduplication as the next condition to test.
+
 **Leakage rule:** the validation and test sets are split off *first* and deduplicated *against*
 the training set, so no validation document (or near-copy of one) appears in training.
 
