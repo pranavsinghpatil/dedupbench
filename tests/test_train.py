@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import torch
 
-from dedupbench.model import ModelConfig, TinyGPT
+from dedupbench.model import GPT, ModelConfig
 from dedupbench.train import TrainConfig, evaluate, learning_rate, sample_batch, train
 
 MODEL = ModelConfig(vocab_size=16, context=8, layers=1, heads=2, width=16)
@@ -41,7 +41,7 @@ def test_sample_batch_needs_enough_tokens() -> None:
 
 def test_evaluate_needs_enough_tokens() -> None:
     with pytest.raises(ValueError, match="validation tokens"):
-        evaluate(TinyGPT(MODEL), repeating_tokens(8), 100, "cpu")
+        evaluate(GPT(MODEL), repeating_tokens(8), 100, "cpu")
 
 
 def test_training_learns_a_simple_pattern_and_is_repeatable() -> None:

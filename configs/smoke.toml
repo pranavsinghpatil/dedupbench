@@ -1,4 +1,4 @@
-# Tiny CPU-sized run to check the pipeline end to end in a couple of minutes.
+# Reduced-size configuration for an end-to-end pipeline check on CPU (about 1 minute).
 name = "smoke"
 data_dir = "data/smoke"
 runs_dir = "experiments/smoke"

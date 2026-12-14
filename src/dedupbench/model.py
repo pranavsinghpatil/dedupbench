@@ -1,13 +1,13 @@
-"""A small GPT-style language model, written out in full so every part is visible.
+"""A small decoder-only Transformer language model, implemented directly in PyTorch.
 
-The model reads a window of tokens and, at every position, predicts the next token.
-Each block does two things:
+The model reads a window of tokens and predicts the next token at every position.
+Each block applies two sub-layers:
 
-* attention: every token looks back at earlier tokens and gathers what is relevant;
-* a feed-forward layer: each token "thinks" about what it gathered, on its own.
+* causal self-attention, which mixes information from the current and earlier positions;
+* a position-wise feed-forward network, which transforms each position independently.
 
-The design follows GPT-2 at a much smaller size (pre-norm blocks, learned position
-embeddings, the output layer sharing weights with the token embedding).
+The architecture follows GPT-2 at a reduced scale: pre-norm blocks, learned position
+embeddings, and an output projection tied to the token embedding.
 """
 
 from __future__ import annotations
@@ -69,13 +69,13 @@ class Block(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # "x + ..." (a residual connection) lets each block add to, not replace, what it got.
+        # Residual connections: each sub-layer adds to its input rather than replacing it.
         x = x + self.attention(self.norm1(x))
         result: torch.Tensor = x + self.feed_forward(self.norm2(x))
         return result
 
 
-class TinyGPT(nn.Module):
+class GPT(nn.Module):
     def __init__(self, config: ModelConfig) -> None:
         super().__init__()
         self.config = config

@@ -76,7 +76,7 @@ while keeping each page's unique content, does better than whole-document dedupl
 | 0. Setup | Repo, tooling, CI, spec | ✅ |
 | 1. Data pipeline + exact dedup | Baseline | ✅ |
 | 2. MinHash / LSH | Near-duplicate detection on FineWeb | ✅ |
-| 3. Model training | Tiny GPT trained on raw / exact / MinHash data, 3 seeds each, fixed token budget | 🚧 |
+| 3. Model training | GPT-style model trained on raw / exact / MinHash data, 3 seeds each, fixed token budget | 🚧 |
 | 4. Report | Results, limitations, reproduction | ⏳ |
 | 5. Template-aware dedup | Remove repeated spans, keep unique content (add-on) | ⏳ |
 
@@ -105,8 +105,9 @@ uv run dedupbench train     --config configs/m3.toml --all   # 3 variants × 3 s
 uv run dedupbench summarise --config configs/m3.toml   # mean ± std validation perplexity
 ```
 
-A free Colab GPU is enough: open [`notebooks/m3_colab.ipynb`](notebooks/m3_colab.ipynb).
-To check the pipeline on a laptop CPU first, use `configs/smoke.toml`.
+The full experiment runs on a single free-tier Colab T4 GPU via
+[`notebooks/m3_colab.ipynb`](notebooks/m3_colab.ipynb). `configs/smoke.toml` runs a reduced
+version on CPU to verify the pipeline.
 
 ## Repository layout
 

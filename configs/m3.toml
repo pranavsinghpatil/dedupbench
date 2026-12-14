@@ -1,5 +1,5 @@
-# Milestone 3: raw vs exact vs MinHash dedup, 3 seeds each.
-# Sized for a free Colab T4 GPU (about 5 minutes per run, 9 runs).
+# Milestone 3: raw vs exact vs MinHash deduplication, 3 seeds per variant.
+# Sized for a single T4 GPU (free Colab tier).
 name = "m3"
 data_dir = "data/m3"
 runs_dir = "experiments/m3"
@@ -8,10 +8,10 @@ seeds = [0, 1, 2]
 [data]
 pool_size = 60_000        # FineWeb pages, shuffled with a fixed seed
 validation_size = 2_000   # split off first; never trained on
-threshold = 0.5           # Jaccard; M2 found no pairs at >= 0.7 on this data
+threshold = 0.5           # Jaccard; Milestone 2 found no pairs >= 0.7 in this data
 vocab_size = 8192
 
-[model]                   # about 7M parameters
+[model]                   # ~7M parameters
 context = 256
 layers = 6
 heads = 8
@@ -19,7 +19,7 @@ width = 256
 vocab_size = 8192
 
 [train]
-tokens = 30_000_000       # same budget for every variant
+tokens = 30_000_000       # identical training budget for every variant
 batch_size = 64
 learning_rate = 1e-3
 min_learning_rate = 1e-4

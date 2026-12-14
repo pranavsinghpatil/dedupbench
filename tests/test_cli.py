@@ -37,7 +37,7 @@ def test_full_workflow(
 
     assert main(["train", *args, "--all"]) == 0
     out = capsys.readouterr().out
-    assert "t-raw-seed0: already done, skipping" in out
+    assert "t-raw-seed0: already complete, skipping" in out
     assert "t-minhash-seed1: val perplexity" in out
 
     assert main(["summarise", *args]) == 0

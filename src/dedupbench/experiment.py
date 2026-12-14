@@ -10,6 +10,7 @@ Three steps, each one CLI command, each one restartable on its own:
 
 from __future__ import annotations
 
+import logging
 import statistics
 import tomllib
 from collections import defaultdict
@@ -27,6 +28,8 @@ from dedupbench.reproducibility import RunRecord
 from dedupbench.tokenizer import TokenArray, encode_documents, train_tokenizer
 from dedupbench.train import TrainConfig, train
 from dedupbench.variants import VARIANTS, build_variants, save_variants
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -76,19 +79,35 @@ def prepare(
 
     ``source(n)`` yields n documents; it defaults to the shuffled FineWeb stream.
     """
-    documents = list((source or stream_fineweb)(config.data.pool_size))
+    total = config.data.pool_size
+    logger.info("Streaming %s FineWeb documents", f"{total:,}")
+    documents: list[str] = []
+    for text in (source or stream_fineweb)(total):
+        documents.append(text)
+        if len(documents) % max(1, total // 10) == 0:
+            logger.info("Streamed %s/%s documents", f"{len(documents):,}", f"{total:,}")
+    logger.info("Building variants: decontamination, exact and near-duplicate removal")
     variants = build_variants(
         documents,
         validation_size=config.data.validation_size,
         threshold=config.data.threshold,
     )
     save_variants(variants, config.data_dir / "text")
+    logger.info(
+        "Documents kept: raw %d, exact %d, minhash %d",
+        variants.stats.raw,
+        variants.stats.exact,
+        variants.stats.minhash,
+    )
+
+    logger.info("Training tokenizer and encoding variants")
 
     tokenizer = train_tokenizer(variants.train["raw"], config.data.vocab_size)
     tokenizer.save(str(config.data_dir / "tokenizer.json"))
     np.save(config.data_dir / "validation.npy", encode_documents(tokenizer, variants.validation))
     for name in VARIANTS:
         np.save(config.data_dir / f"{name}.npy", encode_documents(tokenizer, variants.train[name]))
+    logger.info("Prepared data written to %s", config.data_dir)
     stats: dict[str, int] = asdict(variants.stats)
     return stats
 
@@ -103,6 +122,7 @@ def run(config: ExperimentConfig, variant: str, seed: int, device: str | None = 
     if variant not in VARIANTS:
         raise ValueError(f"unknown variant {variant!r}; choose from {VARIANTS}")
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    logger.info("Training %s-%s-seed%d on %s", config.name, variant, seed, device)
     metrics = train(
         _load_tokens(config.data_dir / f"{variant}.npy"),
         _load_tokens(config.data_dir / "validation.npy"),

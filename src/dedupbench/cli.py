@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -51,6 +52,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command is None:
         parser.print_help()
         return 0
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S", force=True
+    )
     config = ExperimentConfig.load(args.config)
 
     if args.command == "prepare":
@@ -64,7 +68,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             parser.error("train needs --all, or both --variant and --seed")
         for variant, seed in jobs:
             if args.all and (config.runs_dir / f"{config.name}-{variant}-seed{seed}.json").exists():
-                print(f"{config.name}-{variant}-seed{seed}: already done, skipping")
+                print(f"{config.name}-{variant}-seed{seed}: already complete, skipping")
                 continue
             record = run(config, variant, seed, device=args.device)
             print(f"{record.name}: val perplexity {record.metrics['val_perplexity']:.2f}")

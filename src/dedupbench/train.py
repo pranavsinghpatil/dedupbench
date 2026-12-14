@@ -1,12 +1,13 @@
-"""Train a TinyGPT on one data variant and measure it on the shared validation set.
+"""Train a GPT on one data variant and evaluate it on the shared validation set.
 
-Fair comparison rule: every run sees the same number of training tokens
-(``TrainConfig.tokens``), whatever the size of its variant. A smaller variant is
-simply re-read more often. Only the data differs between variants.
+Every run is trained on the same number of tokens (``TrainConfig.tokens``) regardless
+of the size of its variant, so smaller variants are repeated more often. Model,
+optimiser and schedule are identical across variants; only the training data differs.
 """
 
 from __future__ import annotations
 
+import logging
 import math
 import time
 from dataclasses import dataclass
@@ -14,9 +15,11 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 
-from dedupbench.model import ModelConfig, TinyGPT
+from dedupbench.model import GPT, ModelConfig
 from dedupbench.reproducibility import set_seed
 from dedupbench.tokenizer import TokenArray
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -55,7 +58,7 @@ def sample_batch(
 
 
 @torch.no_grad()
-def evaluate(model: TinyGPT, tokens: TokenArray, max_tokens: int, device: str) -> float:
+def evaluate(model: GPT, tokens: TokenArray, max_tokens: int, device: str) -> float:
     """Mean next-token loss over consecutive, non-overlapping validation windows.
 
     The windows are the same for every run, so losses are directly comparable.
@@ -85,14 +88,14 @@ def train(
     device: str,
 ) -> dict[str, float]:
     """Train from scratch and return validation loss, perplexity and run facts."""
-    set_seed(seed)  # same seed = same starting weights and same batch order
+    set_seed(seed)  # fixes weight initialisation and batch order
     generator = torch.Generator().manual_seed(seed)
-    model = TinyGPT(model_config).to(device)
+    model = GPT(model_config).to(device)
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=train_config.learning_rate, weight_decay=train_config.weight_decay
     )
-    # On a GPU, half-precision maths roughly doubles speed; the scaler stops tiny
-    # gradients rounding to zero. On CPU both are switched off.
+    # Mixed precision on GPU: float16 compute with loss scaling to avoid gradient
+    # underflow. Disabled on CPU.
     use_amp = device.startswith("cuda")
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
@@ -110,6 +113,8 @@ def train(
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         scaler.step(optimizer)
         scaler.update()
+        if (step + 1) % max(1, steps // 10) == 0:
+            logger.info("step %d/%d, train loss %.4f", step + 1, steps, loss.item())
 
     val_loss = evaluate(model, validation_tokens, train_config.eval_tokens, device)
     seen = steps * train_config.batch_size * model_config.context

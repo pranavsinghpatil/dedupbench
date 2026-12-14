@@ -7,8 +7,8 @@ between them is which documents deduplication removed:
 * ``exact``: exact copies removed (first occurrence kept).
 * ``minhash``: exact copies removed, then near-copies removed (one page kept per group).
 
-A validation set is split off first. Any training page that is an exact or near copy of a
-validation page is dropped from *every* variant, so no variant gets to "see the exam".
+A validation set is split off first. Any training page that is an exact or near duplicate
+of a validation page is removed from every variant, which prevents train/validation leakage.
 """
 
 from __future__ import annotations
@@ -50,8 +50,8 @@ class Variants:
 def _group_leaders(size: int, pairs: Sequence[tuple[int, int]]) -> list[int]:
     """Return, for each index, the smallest index in its connected group.
 
-    If A~B and B~C, all three are one group even when A and C are not similar
-    themselves. Keeping only each group's leader keeps one page per group.
+    Grouping is transitive: if A~B and B~C, all three form one group even when A and C
+    are not similar to each other. Keeping each group's leader keeps one page per group.
     """
     leader = list(range(size))
 
@@ -94,7 +94,7 @@ def build_variants(
         keyed, threshold=threshold, k=k, num_perm=num_perm, bands=bands, seed=seed
     )
 
-    # Leakage: drop training pages that copy or nearly copy any validation page.
+    # Leakage: remove training pages that duplicate or near-duplicate a validation page.
     validation_hashes = {doc_hash(text) for text in validation}
     leaked = {i for i, text in enumerate(pool) if doc_hash(text) in validation_hashes}
     for left, right in pairs:
