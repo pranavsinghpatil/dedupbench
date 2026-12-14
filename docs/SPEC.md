@@ -21,7 +21,10 @@ trained on a fixed compute budget?
 |---|---|
 | `raw` | The corpus as downloaded (after normalisation) |
 | `exact` | Exact duplicates removed (baseline) |
-| `minhash@t` | Near-duplicates removed at Jaccard threshold `t` (e.g. 0.7, 0.8, 0.9) |
+| `minhash@t` | Exact duplicates removed, then near-duplicates at Jaccard threshold `t` (one page kept per group) |
+
+Milestone 3 uses `t = 0.5`, because Milestone 2 found no pairs at 0.7 or above on this data
+(see §4). Higher thresholds would make `minhash` identical to `exact`.
 
 Everything else is held constant: model architecture, tokenizer, number of training tokens,
 optimiser settings, seeds, and the validation set.
@@ -45,8 +48,9 @@ pages sharing website templates (paywall stubs, review pop-ups, product boilerpl
 articles. Whole-document dedup at a typical 0.8 threshold therefore removes nothing here, which
 motivates span-level (template-aware) deduplication as the next condition to test.
 
-**Leakage rule:** the validation and test sets are split off *first* and deduplicated *against*
-the training set, so no validation document (or near-copy of one) appears in training.
+**Leakage rule:** the validation set is split off *first*. Any training page that is an exact or
+near copy of a validation page is removed from *every* variant, so no validation document (or
+near-copy of one) appears in training, and all variants are scored on the same validation set.
 
 ## 5. Methods
 
@@ -54,7 +58,12 @@ the training set, so no validation document (or near-copy of one) appears in tra
 - **Exact dedup:** hash of normalised text; keep the first occurrence.
 - **MinHash + LSH:** word or character n-gram shingles, `num_perm` hash functions, banding into
   `b` bands of `r` rows. Candidate pairs are verified with true Jaccard similarity.
-- **Model:** small decoder-only Transformer (target ~1 to 10M parameters), trained from scratch.
+- **Tokenizer:** byte-level BPE (8,192 tokens) trained once on the `raw` training text and shared
+  by every variant.
+- **Model:** small decoder-only Transformer (~7M parameters: 6 layers, width 256, context 256),
+  trained from scratch.
+- **Training:** every run sees the same number of training tokens (30M), sampled as random
+  windows; AdamW with warmup and cosine decay. Seeds fix the starting weights and batch order.
 
 ## 6. Metrics
 

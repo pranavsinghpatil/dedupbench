@@ -1,0 +1,24 @@
+# Tiny CPU-sized run to check the pipeline end to end in a couple of minutes.
+name = "smoke"
+data_dir = "data/smoke"
+runs_dir = "experiments/smoke"
+seeds = [0, 1]
+
+[data]
+pool_size = 2_000
+validation_size = 200
+threshold = 0.5
+vocab_size = 1024
+
+[model]
+context = 64
+layers = 2
+heads = 2
+width = 64
+vocab_size = 1024
+
+[train]
+tokens = 200_000
+batch_size = 16
+warmup_steps = 10
+eval_tokens = 20_000

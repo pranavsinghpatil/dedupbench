@@ -59,3 +59,9 @@ def test_find_near_duplicates_verifies_candidates_with_exact_jaccard() -> None:
 def test_rejects_invalid_input(signatures: dict[str, np.ndarray], bands: int, message: str) -> None:
     with pytest.raises(ValueError, match=message):
         candidate_pairs(signatures, bands)
+
+
+@pytest.mark.parametrize("threshold", [-0.1, 1.1])
+def test_find_near_duplicates_rejects_bad_threshold(threshold: float) -> None:
+    with pytest.raises(ValueError, match="threshold"):
+        find_near_duplicates({0: "a b c"}, threshold=threshold)

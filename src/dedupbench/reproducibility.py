@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import torch
 
 
 def set_seed(seed: int) -> np.random.Generator:
@@ -27,18 +28,13 @@ def set_seed(seed: int) -> np.random.Generator:
     Call this once at the start of each experiment and pass the returned
     generator to any code that needs randomness. Passing it explicitly (instead
     of relying on NumPy's hidden global state) makes it obvious which code is
-    random and keeps results repeatable. PyTorch is seeded too when it is
-    installed (it arrives in Milestone 3).
+    random and keeps results repeatable. PyTorch is seeded too, which fixes a
+    model's starting weights.
     """
     if seed < 0:
         raise ValueError(f"seed must be non-negative, got {seed}")
     random.seed(seed)
-    try:
-        import torch  # type: ignore[import-not-found]
-    except ImportError:
-        pass
-    else:  # pragma: no cover
-        torch.manual_seed(seed)
+    torch.manual_seed(seed)
     return np.random.default_rng(seed)
 
 
