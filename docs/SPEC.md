@@ -32,7 +32,14 @@ optimiser settings, seeds, and the validation set.
 ## 4. Data
 
 **FineWeb `sample-10BT`** ([HuggingFaceFW/fineweb](https://huggingface.co/datasets/HuggingFaceFW/fineweb)),
-streamed and shuffled with a fixed seed so every sample spans many Common Crawl dumps.
+sampled with a fixed seed so every sample spans many Common Crawl dumps.
+
+**Sampling.** Milestones 1 and 2 streamed the subset through `datasets` with a 10,000-document
+shuffle buffer (seed 42). At 60,000 documents that stream exceeded the memory of a Colab runtime,
+so from Milestone 3 the sampler reads Parquet row groups directly: row groups are drawn at random
+from all files, only the `text` column is read, and at most 500 documents are kept per row group.
+Memory is bounded by one row group. The Milestone 1 and 2 figures below come from the earlier
+streaming sample.
 
 Why FineWeb: it is real web pre-training data. FineWeb deduplicated *within* each crawl dump
 but not *across* dumps, so realistic cross-dump and near-duplicates remain. Smaller, cleaner

@@ -52,9 +52,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command is None:
         parser.print_help()
         return 0
+    # Show this package's progress messages; keep third-party libraries at warnings only.
     logging.basicConfig(
-        level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S", force=True
+        level=logging.WARNING, format="%(asctime)s %(message)s", datefmt="%H:%M:%S", force=True
     )
+    logging.getLogger("dedupbench").setLevel(logging.INFO)
     config = ExperimentConfig.load(args.config)
 
     if args.command == "prepare":

@@ -31,7 +31,7 @@ FineWeb pages ──► normalise ──► exact hash ────────�
 
 | Module | Role |
 |---|---|
-| `data` | Streams FineWeb `sample-10BT`, shuffled with a fixed seed so samples span many crawl dumps |
+| `data` | Samples FineWeb `sample-10BT` by random row groups across all files (seeded, bounded memory) |
 | `exact` | Unicode NFKC + lowercase + whitespace normalisation, SHA-256 fingerprints, exact-duplicate counts |
 | `similarity` | k-word shingles and exact Jaccard similarity (the ground truth) |
 | `minhash` | 128-function MinHash signatures in NumPy; signature agreement estimates Jaccard |
@@ -43,10 +43,10 @@ FineWeb pages ──► normalise ──► exact hash ────────�
 | `experiment` | `prepare` → `train` → `summarise`, driven by a TOML config; every run saves a `RunRecord` |
 
 ```python
-from dedupbench.data import stream_fineweb
+from dedupbench.data import sample_fineweb
 from dedupbench.lsh import find_near_duplicates
 
-docs = dict(enumerate(stream_fineweb(50_000)))
+docs = dict(enumerate(sample_fineweb(50_000)))
 pairs = find_near_duplicates(docs, threshold=0.5)  # {(i, j): jaccard, ...}
 ```
 

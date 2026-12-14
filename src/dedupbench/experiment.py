@@ -22,7 +22,7 @@ from typing import Any
 import numpy as np
 import torch
 
-from dedupbench.data import stream_fineweb
+from dedupbench.data import sample_fineweb
 from dedupbench.model import ModelConfig
 from dedupbench.reproducibility import RunRecord
 from dedupbench.tokenizer import TokenArray, encode_documents, train_tokenizer
@@ -77,15 +77,10 @@ def prepare(
 ) -> dict[str, int]:
     """Build every variant and its token file. Returns the variant statistics.
 
-    ``source(n)`` yields n documents; it defaults to the shuffled FineWeb stream.
+    ``source(n)`` returns n documents; it defaults to the FineWeb sampler.
     """
-    total = config.data.pool_size
-    logger.info("Streaming %s FineWeb documents", f"{total:,}")
-    documents: list[str] = []
-    for text in (source or stream_fineweb)(total):
-        documents.append(text)
-        if len(documents) % max(1, total // 10) == 0:
-            logger.info("Streamed %s/%s documents", f"{len(documents):,}", f"{total:,}")
+    logger.info("Sampling %s FineWeb documents", f"{config.data.pool_size:,}")
+    documents = list((source or sample_fineweb)(config.data.pool_size))
     logger.info("Building variants: decontamination, exact and near-duplicate removal")
     variants = build_variants(
         documents,

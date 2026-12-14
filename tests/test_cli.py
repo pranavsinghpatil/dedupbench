@@ -26,7 +26,7 @@ def test_full_workflow(
 ) -> None:
     config = tmp_path / "exp.toml"
     config.write_text(CONFIG_TEXT.format(root=tmp_path))
-    monkeypatch.setattr(experiment, "stream_fineweb", fake_source)
+    monkeypatch.setattr(experiment, "sample_fineweb", fake_source)
     args = ["--config", str(config)]
 
     assert main(["prepare", *args]) == 0
