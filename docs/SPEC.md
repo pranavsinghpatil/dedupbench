@@ -1,6 +1,7 @@
-# DedupBench specification (v0.1, draft)
+# DedupBench specification (v0.1)
 
 This is the contract for the first release. If something is not in here, it is not in v0.1.
+The results are in [REPORT.md](REPORT.md).
 
 ## 1. Research question
 
@@ -81,13 +82,16 @@ near-copy of one) appears in training, and all variants are scored on the same v
 | Model quality | Validation loss and perplexity (mean ± std over ≥ 3 seeds) |
 | Memorisation | Exact-match continuation rate on prompts drawn from repeated training docs |
 
+v0.1 reports model quality and dedup counts. Dedup precision/recall and memorisation (H2) are
+scheduled for the next release; see [FUTURE_WORK.md](FUTURE_WORK.md).
+
 ## 7. Definition of done (v0.1)
 
-- [ ] `make check` passes on CI.
-- [ ] One command reproduces each dataset variant from scratch.
-- [ ] One command trains and evaluates a model on a given variant from a config file.
-- [ ] Every number in the report links to a committed config and a run record.
-- [ ] Report covers results, limitations, and negative results.
+- [x] `make check` passes on CI.
+- [x] One command reproduces each dataset variant from scratch.
+- [x] One command trains and evaluates a model on a given variant from a config file.
+- [x] Every number in the report links to a committed config and a run record.
+- [x] Report covers results, limitations, and negative results.
 
 ## 8. Out of scope for v0.1
 

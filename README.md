@@ -6,14 +6,30 @@
 
 **A reproducible study of how training-data deduplication affects a small language model, on real web data.**
 
-> **Research question.** On already-cleaned web data, which kind of deduplication (exact,
-> near-duplicate, or removal of shared template text) gives a small language model the most
-> value per training token, without losing unique content?
+> **Research question.** On real, already-cleaned web data, does removing exact and
+> near-duplicate pages make a small language model learn better at a fixed training budget?
 
 Large pre-training corpora contain many copies and near-copies of the same text. Removing them
 is standard practice, but it costs compute and it is easy to assume it helps without measuring
 it. DedupBench measures it, end to end, on real web data ([FineWeb](https://huggingface.co/datasets/HuggingFaceFW/fineweb))
 at a scale that runs on a laptop.
+
+## Result
+
+Same ~7M-parameter model, same 30M-token budget, three seeds per training set,
+scored on the same held-out FineWeb text:
+
+| Training set | Pages | Validation perplexity (mean ± std, 3 seeds) |
+|---|---|---|
+| raw | 58,000 | 104.92 ± 1.82 |
+| exact duplicates removed | 58,000 | 104.92 ± 1.82 |
+| near-duplicates removed (MinHash) | 57,963 | 105.63 ± 0.72 |
+
+**Takeaway.** FineWeb is already deduplicated so thoroughly that exact matching found no
+copies and MinHash removed only 37 pages (0.06%). At a budget below one pass over the data,
+further page-level deduplication brings no measurable gain: the differences sit within
+seed-to-seed variation. The full write-up, including why and what comes next, is in
+**[docs/REPORT.md](docs/REPORT.md)**.
 
 ## How it works
 
@@ -50,7 +66,7 @@ docs = dict(enumerate(sample_fineweb(50_000)))
 pairs = find_near_duplicates(docs, threshold=0.5)  # {(i, j): jaccard, ...}
 ```
 
-## Findings so far
+## Duplicate detection on FineWeb
 
 | Sample (shuffled FineWeb `sample-10BT`) | Method | Duplicates found |
 |---|---|---|
@@ -64,10 +80,10 @@ articles but different pages sharing **website templates**: paywall stubs, revie
 product pages with common boilerplate. Whole-document deduplication can only keep both pages
 (the model re-reads the boilerplate) or drop one (losing its unique content).
 
-**Next question.** Does any of this deduplication change what a small language model learns?
-Milestone 3 trains the same model on each data variant at the same compute and compares
-held-out perplexity. A later add-on asks whether removing only the *shared template text*,
-while keeping each page's unique content, does better than whole-document deduplication.
+**From detection to training.** Milestone 3 trains the same model on each data variant at the
+same compute and compares held-out perplexity (see [Result](#result)). The next release asks
+whether removing only the *shared template text*, while keeping each page's unique content,
+does better than whole-document deduplication.
 
 ## Status
 
@@ -76,11 +92,11 @@ while keeping each page's unique content, does better than whole-document dedupl
 | 0. Setup | Repo, tooling, CI, spec | ✅ |
 | 1. Data pipeline + exact dedup | Baseline | ✅ |
 | 2. MinHash / LSH | Near-duplicate detection on FineWeb | ✅ |
-| 3. Model training | GPT-style model trained on raw / exact / MinHash data, 3 seeds each, fixed token budget | 🚧 |
-| 4. Report | Results, limitations, reproduction | ⏳ |
-| 5. Template-aware dedup | Remove repeated spans, keep unique content (add-on) | ⏳ |
+| 3. Model training | GPT-style model trained on raw / exact / MinHash data, 3 seeds each, fixed token budget | ✅ |
+| 4. Report | Results, analysis, reproduction ([REPORT.md](docs/REPORT.md)) | ✅ |
+| 5. Template-aware dedup | Remove repeated spans, keep unique content (next release) | ⏳ |
 
-Quality bar: 74 tests, 100% coverage, strict type checking, CI on Python 3.11 to 3.13.
+Quality bar: 80 tests, 100% coverage, strict type checking, CI on Python 3.11 to 3.13.
 
 ## Quickstart
 
@@ -117,7 +133,7 @@ tests/              pytest suite, mirrors src/
 configs/            experiment configs (one file per experiment, committed)
 notebooks/          Colab notebook that runs an experiment on a free GPU
 data/               downloaded + processed datasets (git-ignored, regenerable)
-experiments/        run records and metrics (git-ignored, regenerable)
+experiments/        run records and metrics (git-ignored; the M3 records behind the report are committed)
 docs/               spec, future work, design decisions
 ```
 
@@ -133,6 +149,7 @@ These keep the project finishable and free of technical debt:
 
 ## Documentation
 
+- [Report](docs/REPORT.md): results, analysis, next steps and how to reproduce
 - [Project specification](docs/SPEC.md): question, hypothesis, data, metrics, definition of done
 - [Design decisions](docs/decisions/): why each tool and approach was chosen
 

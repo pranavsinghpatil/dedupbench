@@ -23,6 +23,10 @@ data/*
 !data/README.md
 experiments/*
 !experiments/README.md
+# Run records behind docs/REPORT.md are kept for verification.
+!experiments/m3/
+experiments/m3/*
+!experiments/m3/*.json
 
 # Model weights
 *.pt
